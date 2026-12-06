@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "689377153887",
+    "project_id": "androidaiseries",
+    "storage_bucket": "androidaiseries.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:689377153887:android:ce92ddbff613d47815dcea",
+        "android_client_info": {
+          "package_name": "com.muazdev26.androidaiseries"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAH0T6ODeGKXGAOgmcjeZfWtVZtJkT42_Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
