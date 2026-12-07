@@ -71,14 +71,19 @@ private fun AndroidAISeriesApp() {
                     onClick = { selectedTabIndex = 1 },
                     text = { Text("Sampling playground") }
                 )
+                Tab(
+                    selected = selectedTabIndex == 2,
+                    onClick = { selectedTabIndex = 2 },
+                    text = { Text("Roast My Code") }
+                )
             }
         }
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            if (selectedTabIndex == 0) {
-                GeminiScreen()
-            } else {
-                SamplingPlaygroundScreen()
+            when (selectedTabIndex) {
+                0 -> GeminiScreen()
+                1 -> SamplingPlaygroundScreen()
+                else -> RoastMyCodeScreen()
             }
         }
     }
