@@ -18,6 +18,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.muazdev26.androidaiseries.ui.theme.AndroidAISeriesTheme
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -79,6 +81,15 @@ fun GeminiScreen(viewModel: GeminiViewModel = viewModel()) {
             }
 
             if (uiState.isLoading) {
+                OutlinedButton(
+                    onClick = viewModel::cancelGeneration,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Cancel")
+                }
+            }
+
+            if (uiState.isLoading) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -115,6 +126,11 @@ fun GeminiScreen(viewModel: GeminiViewModel = viewModel()) {
                             }
                         }
                         Text(reply)
+                        Text(
+                            text = "TTFT: ${uiState.ttftMillis?.toString() ?: "—"} ms · Total: " +
+                                "${uiState.totalTimeMillis?.let { String.format(Locale.US, "%.2f", it / 1000.0) } ?: "0.00"} s",
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                 }
             }
