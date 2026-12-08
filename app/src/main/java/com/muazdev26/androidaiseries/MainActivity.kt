@@ -13,18 +13,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,6 +34,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -56,25 +61,31 @@ private fun AndroidAISeriesApp() {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
 
     Scaffold(
-        topBar = {
-            PrimaryTabRow(
-                selectedTabIndex = selectedTabIndex,
-                modifier = Modifier.statusBarsPadding()
-            ) {
-                Tab(
+        bottomBar = {
+            NavigationBar {
+                NavigationBarItem(
                     selected = selectedTabIndex == 0,
                     onClick = { selectedTabIndex = 0 },
-                    text = { Text("Gemini") }
+                    icon = { NavigationDestinationIcon(0) },
+                    label = { Text("Gemini") }
                 )
-                Tab(
+                NavigationBarItem(
                     selected = selectedTabIndex == 1,
                     onClick = { selectedTabIndex = 1 },
-                    text = { Text("Sampling playground") }
+                    icon = { NavigationDestinationIcon(1) },
+                    label = { Text("Sampling") }
                 )
-                Tab(
+                NavigationBarItem(
                     selected = selectedTabIndex == 2,
                     onClick = { selectedTabIndex = 2 },
-                    text = { Text("Roast My Code") }
+                    icon = { NavigationDestinationIcon(2) },
+                    label = { Text("Roast") }
+                )
+                NavigationBarItem(
+                    selected = selectedTabIndex == 3,
+                    onClick = { selectedTabIndex = 3 },
+                    icon = { NavigationDestinationIcon(3) },
+                    label = { Text("Interview") }
                 )
             }
         }
@@ -83,7 +94,80 @@ private fun AndroidAISeriesApp() {
             when (selectedTabIndex) {
                 0 -> GeminiScreen()
                 1 -> SamplingPlaygroundScreen()
-                else -> RoastMyCodeScreen()
+                2 -> RoastMyCodeScreen()
+                else -> MockInterviewerScreen()
+            }
+        }
+    }
+}
+
+@Composable
+private fun NavigationDestinationIcon(kind: Int) {
+    val iconColor = LocalContentColor.current
+    Canvas(modifier = Modifier.size(24.dp)) {
+        val unit = size.minDimension / 24f
+        val strokeWidth = 2f * unit
+
+        when (kind) {
+            0 -> {
+                val sparkle = Path().apply {
+                    moveTo(12f * unit, 3f * unit)
+                    lineTo(14f * unit, 10f * unit)
+                    lineTo(21f * unit, 12f * unit)
+                    lineTo(14f * unit, 14f * unit)
+                    lineTo(12f * unit, 21f * unit)
+                    lineTo(10f * unit, 14f * unit)
+                    lineTo(3f * unit, 12f * unit)
+                    lineTo(10f * unit, 10f * unit)
+                    close()
+                }
+                drawPath(sparkle, iconColor)
+            }
+            1 -> {
+                listOf(6f, 12f, 18f).forEachIndexed { index, y ->
+                    drawLine(
+                        iconColor,
+                        Offset(4f * unit, y * unit),
+                        Offset(20f * unit, y * unit),
+                        strokeWidth,
+                        cap = StrokeCap.Round
+                    )
+                    val knobX = listOf(9f, 15f, 7f)[index] * unit
+                    drawCircle(iconColor, 2.5f * unit, Offset(knobX, y * unit))
+                }
+            }
+            2 -> {
+                val code = Path().apply {
+                    moveTo(9f * unit, 6f * unit)
+                    lineTo(4f * unit, 12f * unit)
+                    lineTo(9f * unit, 18f * unit)
+                    moveTo(15f * unit, 6f * unit)
+                    lineTo(20f * unit, 12f * unit)
+                    lineTo(15f * unit, 18f * unit)
+                    moveTo(14f * unit, 5f * unit)
+                    lineTo(10f * unit, 19f * unit)
+                }
+                drawPath(code, iconColor, style = Stroke(strokeWidth, cap = StrokeCap.Round))
+            }
+            else -> {
+                val chat = Path().apply {
+                    moveTo(5f * unit, 4f * unit)
+                    lineTo(19f * unit, 4f * unit)
+                    quadraticTo(21f * unit, 4f * unit, 21f * unit, 6f * unit)
+                    lineTo(21f * unit, 15f * unit)
+                    quadraticTo(21f * unit, 17f * unit, 19f * unit, 17f * unit)
+                    lineTo(10f * unit, 17f * unit)
+                    lineTo(6f * unit, 21f * unit)
+                    lineTo(6f * unit, 17f * unit)
+                    lineTo(5f * unit, 17f * unit)
+                    quadraticTo(3f * unit, 17f * unit, 3f * unit, 15f * unit)
+                    lineTo(3f * unit, 6f * unit)
+                    quadraticTo(3f * unit, 4f * unit, 5f * unit, 4f * unit)
+                    close()
+                }
+                drawPath(chat, iconColor, style = Stroke(strokeWidth, cap = StrokeCap.Round))
+                drawLine(iconColor, Offset(7f * unit, 9f * unit), Offset(17f * unit, 9f * unit), strokeWidth, cap = StrokeCap.Round)
+                drawLine(iconColor, Offset(7f * unit, 13f * unit), Offset(14f * unit, 13f * unit), strokeWidth, cap = StrokeCap.Round)
             }
         }
     }
