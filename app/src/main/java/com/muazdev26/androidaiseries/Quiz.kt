@@ -138,7 +138,8 @@ suspend fun newGame(topic: String): List<Question>? {
         questions. Return only the requested JSON structure.
     """.trimIndent()
 
-    val questions = parseQuiz(quizModel.generateContent(prompt).text)?.takeIf(List<Question>::isValid)
+    val response = withRetry { safeModel { quizModel.generateContent(prompt) } }
+    val questions = parseQuiz(response.text)?.takeIf(List<Question>::isValid)
         ?: return null
     return questions.shuffled().map(Question::shuffled)
 }
@@ -153,7 +154,8 @@ suspend fun askFriend(question: Question): String? {
         Choices: ${question.answers.joinToString("; ")}
     """.trimIndent()
 
-    val hint = friendModel.generateContent(prompt).text
+    val response = withRetry { safeModel { friendModel.generateContent(prompt) } }
+    val hint = response.text
         ?.lineSequence()
         ?.firstOrNull()
         ?.trim()

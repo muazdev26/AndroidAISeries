@@ -394,26 +394,7 @@ private fun InterviewScreenContent(
             }
         }
 
-        uiState.error?.let { error ->
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = error,
-                    modifier = Modifier.weight(1f),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                OutlinedButton(
-                    onClick = onRetry,
-                    modifier = Modifier.heightIn(min = 48.dp)
-                ) {
-                    Text("Retry")
-                }
-            }
-        }
+        uiState.error?.let { error -> AiErrorCard(error, onRetry) }
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),

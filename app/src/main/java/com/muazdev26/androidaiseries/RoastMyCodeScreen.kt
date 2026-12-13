@@ -133,9 +133,7 @@ fun RoastMyCodeScreen(viewModel: RoastMyCodeViewModel = viewModel()) {
             }
         }
 
-        uiState.error?.let { error ->
-            Text("Error: $error", color = MaterialTheme.colorScheme.error)
-        }
+        uiState.error?.let { error -> AiErrorCard(error, viewModel::roastCode) }
 
         val parsedReply = uiState.parsedReply
         if (parsedReply != null) {

@@ -189,12 +189,7 @@ fun GeminiScreen(viewModel: GeminiViewModel = viewModel()) {
             }
         }
 
-        uiState.error?.let { error ->
-            Text(
-                text = "Error: $error",
-                color = MaterialTheme.colorScheme.error
-            )
-        }
+        uiState.error?.let { error -> AiErrorCard(error, viewModel::sendPrompt) }
 
         uiState.reply?.let { reply ->
             Card(modifier = Modifier.fillMaxWidth()) {

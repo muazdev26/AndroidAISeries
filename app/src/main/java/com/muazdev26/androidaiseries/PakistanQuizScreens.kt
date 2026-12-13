@@ -105,23 +105,7 @@ fun CategoryScreen(
             enabled = !state.isLoading,
         )
 
-        state.error?.let { error ->
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(error, color = MaterialTheme.colorScheme.onErrorContainer, style = MaterialTheme.typography.bodyLarge)
-                    OutlinedButton(onClick = onStartQuiz, enabled = !state.isLoading) {
-                        Text("Retry")
-                    }
-                }
-            }
-        }
+        state.error?.let { error -> AiErrorCard(error, onStartQuiz) }
 
         Button(
             onClick = onStartQuiz,
@@ -308,9 +292,7 @@ fun QuestionScreen(
             }
         }
 
-        state.friendHintError?.let { error ->
-            Text(error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-        }
+        state.friendHintError?.let { error -> AiErrorCard(error, onAskFriend) }
 
         state.friendHint?.let { hint ->
             Card(

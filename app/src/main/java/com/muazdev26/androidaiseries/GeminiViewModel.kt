@@ -20,7 +20,7 @@ data class GeminiUiState(
     val reply: String? = null,
     val tokenCount: Long? = null,
     val isLoading: Boolean = false,
-    val error: String? = null,
+    val error: AiRequestState.Error? = null,
     val ttftMillis: Long? = null,
     val totalTimeMillis: Long? = null
 )
@@ -63,24 +63,34 @@ class GeminiViewModel : ViewModel() {
                 )
             }
             try {
-                val tokenCount = model.countTokens(prompt).totalTokens.toLong()
+                val tokenCount = withRetry { safeModel { model.countTokens(prompt) } }.totalTokens.toLong()
                 _uiState.update { it.copy(tokenCount = tokenCount, reply = "") }
 
                 val streamMark = TimeSource.Monotonic.markNow()
                 streamStart = streamMark
                 var ttftMillis: Long? = null
-                model.generateContentStream(prompt).collect { chunk ->
-                    val text = chunk.text.orEmpty()
-                    val elapsedMillis = streamMark.elapsedNow().inWholeMilliseconds
-                    if (ttftMillis == null && text.isNotEmpty()) {
-                        ttftMillis = elapsedMillis
+                var receivedText = false
+                withRetry(
+                    shouldRetry = { exception ->
+                        !receivedText && exception.toAiError() is AiError.Temporary
                     }
-                    _uiState.update {
-                        it.copy(
-                            reply = it.reply.orEmpty() + text,
-                            ttftMillis = ttftMillis,
-                            totalTimeMillis = elapsedMillis
-                        )
+                ) {
+                    safeModel {
+                        model.generateContentStream(prompt).collect { chunk ->
+                            val text = chunk.text.orEmpty()
+                            if (text.isNotEmpty()) receivedText = true
+                            val elapsedMillis = streamMark.elapsedNow().inWholeMilliseconds
+                            if (ttftMillis == null && text.isNotEmpty()) {
+                                ttftMillis = elapsedMillis
+                            }
+                            _uiState.update {
+                                it.copy(
+                                    reply = it.reply.orEmpty() + text,
+                                    ttftMillis = ttftMillis,
+                                    totalTimeMillis = elapsedMillis
+                                )
+                            }
+                        }
                     }
                 }
                 _uiState.update { currentState ->
@@ -90,8 +100,9 @@ class GeminiViewModel : ViewModel() {
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
+                val aiError = exception.toAiError()
                 _uiState.update {
-                    it.copy(error = exception.localizedMessage ?: "Something went wrong. Please try again.")
+                    it.copy(error = AiRequestState.Error(aiError.message))
                 }
             } finally {
                 val totalTimeMillis = streamStart?.elapsedNow()?.inWholeMilliseconds

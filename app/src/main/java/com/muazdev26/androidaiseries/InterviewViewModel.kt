@@ -36,7 +36,7 @@ data class InterviewUiState(
     val messages: List<InterviewMessage> = emptyList(),
     val answer: String = "",
     val isWaiting: Boolean = false,
-    val error: String? = null,
+    val error: AiRequestState.Error? = null,
     val totalUsage: Usage = Usage(),
     val requestInputTokens: List<Long> = emptyList(),
     val fullMemoryScorecard: InterviewScorecard? = null,
@@ -162,8 +162,9 @@ class InterviewViewModel : ViewModel() {
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
+                val aiError = exception.toAiError()
                 _uiState.update {
-                    it.copy(error = exception.localizedMessage ?: "Something went wrong. Please try again.")
+                    it.copy(error = AiRequestState.Error(aiError.message))
                 }
             } finally {
                 _uiState.update { it.copy(isWaiting = false) }

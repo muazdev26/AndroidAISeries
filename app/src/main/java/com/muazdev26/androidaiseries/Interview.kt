@@ -41,12 +41,16 @@ enum class Memory { FULL, LAST_3 }
 class Interview(private val model: GenerativeModel) {
     private val history = mutableListOf<Content>()
 
-    suspend fun ask(message: String, memory: Memory) = model.startChat(
-        history = when (memory) {
-            Memory.FULL -> history.toList()
-            Memory.LAST_3 -> history.takeLast(6)
+    suspend fun ask(message: String, memory: Memory) = withRetry {
+        safeModel {
+            model.startChat(
+                history = when (memory) {
+                    Memory.FULL -> history.toList()
+                    Memory.LAST_3 -> history.takeLast(6)
+                }
+            ).sendMessage(message)
         }
-    ).sendMessage(message)
+    }
 
     fun remember(message: String, reply: String) {
         history += content(role = "user") { text(message) }

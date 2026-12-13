@@ -17,7 +17,7 @@ data class RoastMyCodeUiState(
     val reply: String = "",
     val parsedReply: RoastReply? = null,
     val isStreaming: Boolean = false,
-    val error: String? = null,
+    val error: AiRequestState.Error? = null,
     val generationId: Int = 0
 )
 
@@ -70,17 +70,29 @@ class RoastMyCodeViewModel : ViewModel() {
                 """.trimIndent()
 
                 val replyBuilder = StringBuilder()
-                models.getValue(state.style).generateContentStream(prompt).collect { chunk ->
-                    replyBuilder.append(chunk.text.orEmpty())
-                    _uiState.update { it.copy(reply = replyBuilder.toString()) }
+                var receivedText = false
+                withRetry(
+                    shouldRetry = { exception ->
+                        !receivedText && exception.toAiError() is AiError.Temporary
+                    }
+                ) {
+                    safeModel {
+                        models.getValue(state.style).generateContentStream(prompt).collect { chunk ->
+                            val text = chunk.text.orEmpty()
+                            if (text.isNotEmpty()) receivedText = true
+                            replyBuilder.append(text)
+                            _uiState.update { it.copy(reply = replyBuilder.toString()) }
+                        }
+                    }
                 }
                 val reply = replyBuilder.toString().ifBlank { "No text was returned." }
                 _uiState.update { it.copy(reply = reply, parsedReply = parseRoastReply(reply)) }
             } catch (exception: CancellationException) {
                 throw exception
             } catch (exception: Exception) {
+                val aiError = exception.toAiError()
                 _uiState.update {
-                    it.copy(error = exception.localizedMessage ?: "Something went wrong. Please try again.")
+                    it.copy(error = AiRequestState.Error(aiError.message))
                 }
             } finally {
                 _uiState.update { it.copy(isStreaming = false) }

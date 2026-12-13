@@ -57,7 +57,7 @@ class QuizViewModel(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = "Those questions didn't pass our checks. Try again."
+                            error = AiRequestState.Error("Those questions didn't pass our checks. Try again.")
                         )
                     }
                 } else {
@@ -72,11 +72,12 @@ class QuizViewModel(
                 }
             } catch (exception: CancellationException) {
                 throw exception
-            } catch (_: Exception) {
+            } catch (exception: Exception) {
+                val aiError = exception.toAiError()
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        error = "Couldn't prepare questions. Check your connection and try again."
+                        error = AiRequestState.Error(aiError.message)
                     )
                 }
             }
@@ -137,12 +138,13 @@ class QuizViewModel(
                 }
             } catch (exception: CancellationException) {
                 throw exception
-            } catch (_: Exception) {
+            } catch (exception: Exception) {
+                val aiError = exception.toAiError()
                 _uiState.update { current ->
                     if (current.questions.getOrNull(current.questionIndex) != question) current
                     else current.copy(
                         isFriendHintLoading = false,
-                        friendHintError = "Couldn't get a hint. Please try again."
+                        friendHintError = AiRequestState.Error(aiError.message)
                     )
                 }
             }
