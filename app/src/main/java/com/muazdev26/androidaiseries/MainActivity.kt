@@ -58,47 +58,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun AndroidAISeriesApp() {
-    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
-
-    Scaffold(
-        bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = selectedTabIndex == 0,
-                    onClick = { selectedTabIndex = 0 },
-                    icon = { NavigationDestinationIcon(0) },
-                    label = { Text("Gemini") }
-                )
-                NavigationBarItem(
-                    selected = selectedTabIndex == 1,
-                    onClick = { selectedTabIndex = 1 },
-                    icon = { NavigationDestinationIcon(1) },
-                    label = { Text("Sampling") }
-                )
-                NavigationBarItem(
-                    selected = selectedTabIndex == 2,
-                    onClick = { selectedTabIndex = 2 },
-                    icon = { NavigationDestinationIcon(2) },
-                    label = { Text("Roast") }
-                )
-                NavigationBarItem(
-                    selected = selectedTabIndex == 3,
-                    onClick = { selectedTabIndex = 3 },
-                    icon = { NavigationDestinationIcon(3) },
-                    label = { Text("Interview") }
-                )
-            }
-        }
-    ) { innerPadding ->
-        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            when (selectedTabIndex) {
-                0 -> GeminiScreen()
-                1 -> SamplingPlaygroundScreen()
-                2 -> RoastMyCodeScreen()
-                else -> MockInterviewerScreen()
-            }
-        }
-    }
+    PakistanQuizApp()
 }
 
 @Composable

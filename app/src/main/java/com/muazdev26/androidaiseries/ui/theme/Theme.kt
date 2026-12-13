@@ -1,54 +1,45 @@
 package com.muazdev26.androidaiseries.ui.theme
 
-import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = QuizGold,
+    onPrimary = QuizNavy,
+    secondary = QuizCorrect,
+    onSecondary = androidx.compose.ui.graphics.Color.White,
+    tertiary = QuizWrong,
+    background = QuizNavy,
+    onBackground = androidx.compose.ui.graphics.Color.White,
+    surface = QuizCardNavy,
+    onSurface = androidx.compose.ui.graphics.Color.White,
+    surfaceVariant = QuizCardNavy,
+    onSurfaceVariant = androidx.compose.ui.graphics.Color(0xFFBDCADE)
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    primary = QuizLightGold,
+    onPrimary = QuizLightText,
+    secondary = QuizLightCorrect,
+    onSecondary = androidx.compose.ui.graphics.Color.White,
+    tertiary = QuizLightWrong,
+    background = QuizLightBackground,
+    onBackground = QuizLightText,
+    surface = QuizLightSurface,
+    onSurface = QuizLightText,
+    surfaceVariant = androidx.compose.ui.graphics.Color(0xFFE6EBF2),
+    onSurfaceVariant = androidx.compose.ui.graphics.Color(0xFF4A5C73)
 )
 
 @Composable
 fun AndroidAISeriesTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
     MaterialTheme(
         colorScheme = colorScheme,
